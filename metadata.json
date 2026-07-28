@@ -1,6 +1,6 @@
 {
-  "name": "Aqenix - Secure Loan Onboarding & Consent",
-  "description": "A premium, mobile-first fintech loan onboarding and consent portal with secure digital verification, live loan calculator, multi-language support, and server-side Gemini AI chatbot.",
+  "name": "Aqenix AI - Premium FinTech Platform",
+  "description": "Futuristic, enterprise-grade AI-powered FinTech platform with luxury dark theme, real-time financial cockpit, loan underwriting engine, FIDO2 passkeys, and interactive AI copilot.",
   "requestFramePermissions": ["camera", "microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

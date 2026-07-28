@@ -46,7 +46,8 @@ import {
   CheckSquare,
   Square,
   Tag,
-  Plus
+  Plus,
+  Lightbulb
 } from "lucide-react";
 import { TRANSLATIONS, Language, TranslationSet } from "./types";
 import LoanRepaymentCharts from "./components/LoanRepaymentCharts";
@@ -78,8 +79,37 @@ import { auth, googleProvider, db } from "./lib/firebase";
 import { signInWithPopup, signOut, onAuthStateChanged, User as FirebaseUser } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import LoanComparison from "./components/LoanComparison";
+import AdvancedEMICalculator from "./components/AdvancedEMICalculator";
 import AnimatedCounter from "./components/AnimatedCounter";
 import PasskeyAuthManager from "./components/PasskeyAuthManager";
+import Navbar from "./components/Navbar";
+import HeroCanvas from "./components/HeroCanvas";
+import AIFeatures from "./components/AIFeatures";
+import LiveDashboard from "./components/LiveDashboard";
+import StatsSection from "./components/StatsSection";
+import TestimonialCarousel from "./components/TestimonialCarousel";
+import SecuritySection from "./components/SecuritySection";
+import PricingSection from "./components/PricingSection";
+import AIChatDrawer from "./components/AIChatDrawer";
+import Footer from "./components/Footer";
+import FinancialHealthCenter from "./components/FinancialHealthCenter";
+import SmartLoanRecommendation from "./components/SmartLoanRecommendation";
+import CustomerSupportCenter from "./components/CustomerSupportCenter";
+import FeedbackHub from "./components/FeedbackHub";
+import AIFeedbackAnalyzer from "./components/AIFeedbackAnalyzer";
+import FinancialLearningCenter from "./components/FinancialLearningCenter";
+import RewardsHub from "./components/RewardsHub";
+import NotificationCenter from "./components/NotificationCenter";
+import FraudDetectionMonitor from "./components/FraudDetectionMonitor";
+import AdminDashboard from "./components/AdminDashboard";
+import PersonalFinanceManager from "./components/PersonalFinanceManager";
+import AIEmiSavingsInsightsBanner from "./components/AIEmiSavingsInsightsBanner";
+import SelfieProTipsOverlay from "./components/SelfieProTipsOverlay";
+import SmartAutomationHub from "./components/SmartAutomationHub";
+import DigitalReceiptVault from "./components/DigitalReceiptVault";
+import SecurityAndPersonalizationHub from "./components/SecurityAndPersonalizationHub";
+import FutureModulesSuite from "./components/FutureModulesSuite";
+import AILifeAssistantSuite from "./components/AILifeAssistantSuite";
 
 const DotLottiePlayer = "dotlottie-player" as any;
 
@@ -178,8 +208,11 @@ export default function App() {
   const [lang, setLang] = useState<Language>("en");
   const t: TranslationSet = TRANSLATIONS[lang];
 
-  // Dark mode state
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
+  // Dark mode state (Default dark for Luxury FinTech theme)
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(true);
+
+  // Active top-level navigation tab: 'hero' | 'features' | 'loans' | 'dashboard' | 'pricing' | 'security' | 'ai-copilot'
+  const [activeTab, setActiveTab] = useState<string>("hero");
 
   // Active step state: 0 (Welcome & Calculator), 1 (Permissions & Accounts), 2 (Declarations & PEP), 3 (KYC Profile & Verification), 4 (Success / Approval)
   const [activeStep, setActiveStep] = useState<number>(0);
@@ -256,6 +289,7 @@ export default function App() {
   // Simulated live KYC scanner & selfie state
   const [selfieCaptured, setSelfieCaptured] = useState<string | null>(null);
   const [isScanningSelfie, setIsScanningSelfie] = useState(false);
+  const [showSelfieProTips, setShowSelfieProTips] = useState(false);
   const [ocrVerified, setOcrVerified] = useState(false);
   const [faceMatchScore, setFaceMatchScore] = useState<number | null>(null);
 
@@ -699,6 +733,7 @@ export default function App() {
     setIsScanningSelfie(true);
     setFaceMatchScore(null);
     setOcrVerified(false);
+    setShowSelfieProTips(true); // Automatically show Pro-tips overlay when scan begins
     
     // Simulate interactive facial scanning analysis
     setTimeout(() => {
@@ -706,7 +741,7 @@ export default function App() {
       setIsScanningSelfie(false);
       setOcrVerified(true);
       setFaceMatchScore(Math.floor(Math.random() * 8) + 92); // Random score between 92% and 99%
-    }, 2500);
+    }, 2800);
   };
 
   // Chat message submit
@@ -846,94 +881,329 @@ export default function App() {
   }, [activeStep, highestStep]);
 
   return (
-    <div className={`min-h-screen font-sans transition-colors duration-300 ${isDarkMode ? "bg-slate-950 text-slate-100" : "bg-[#f8fafc] text-slate-900"}`}
-      style={{
-        backgroundImage: isDarkMode
-          ? "radial-gradient(at 0% 0%, #15803d 0px, transparent 35%), radial-gradient(at 100% 100%, #1e3a8a 0px, transparent 35%)"
-          : "radial-gradient(at 0% 0%, #dcfce7 0px, transparent 50%), radial-gradient(at 100% 100%, #dbeafe 0px, transparent 50%)"
-      }}
-    >
-      {/* Header Navigation */}
-      <header className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-wrap justify-between items-center gap-4 border-b border-white/20">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg transform hover:scale-105 transition-transform">
-            <Fingerprint className="w-6 h-6 text-white" />
-          </div>
-          <div>
-            <span className="text-xl sm:text-2xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-blue-600 dark:from-emerald-400 dark:to-blue-400">
-              Aqe<span className="text-slate-800 dark:text-white font-medium">nix</span>
-            </span>
-            <span className="block text-[9px] uppercase tracking-widest font-semibold text-slate-400 dark:text-slate-500">Secure Digital Banking</span>
-          </div>
-        </div>
+    <div className={`min-h-screen font-sans transition-colors duration-300 ${isDarkMode ? "bg-[#0A0A0A] text-slate-100" : "bg-slate-50 text-slate-900"}`}>
+      
+      {/* Sticky Luxury Navigation Bar */}
+      <Navbar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        currentUser={currentUser}
+        userEmail={profileForm.emailAddress}
+        userName={profileForm.fullName}
+        lang={lang}
+        setLang={setLang}
+        onOpenAuthModal={handleGoogleSignIn}
+        onApplyNowClick={() => {
+          setActiveTab("loans");
+          setActiveStep(1);
+        }}
+      />
 
-        {/* Global Controls: Language & Dark Theme Toggle */}
-        <div className="flex items-center gap-4">
-          <div className="flex items-center bg-white/40 dark:bg-slate-900/60 p-1 rounded-lg border border-white/50 dark:border-slate-800">
-            <Globe className="w-4 h-4 text-slate-500 dark:text-slate-400 mx-2" />
-            {(["en", "es", "hi"] as Language[]).map((l) => (
-              <button
-                key={l}
-                id={`lang-btn-${l}`}
-                onClick={() => setLang(l)}
-                className={`px-2 py-1 text-xs font-bold rounded-md uppercase transition-all ${
-                  lang === l
-                    ? "bg-gradient-to-r from-emerald-500 to-blue-600 text-white shadow"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800"
-                }`}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
+      {/* Floating Corner AI Copilot Drawer */}
+      <AIChatDrawer
+        lang={lang}
+        onApplyNow={() => {
+          setActiveTab("loans");
+          setActiveStep(1);
+        }}
+      />
 
-          <button
-            id="theme-toggle"
-            onClick={() => setIsDarkMode(!isDarkMode)}
-            className="p-2 bg-white/40 dark:bg-slate-900/60 hover:bg-white/80 dark:hover:bg-slate-800 rounded-xl border border-white/50 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition-all shadow-sm"
-            aria-label="Toggle Theme"
-          >
-            {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-blue-600" />}
-          </button>
+      {/* TAB 1: HERO & COMPLETE HOME LANDING EXPERIENCE */}
+      {activeTab === "hero" && (
+        <div className="relative pt-20">
           
-          {/* Passkey / Biometrics Compact Quick Login Badge */}
-          <PasskeyAuthManager
-            currentUser={currentUser}
-            userEmail={profileForm.emailAddress}
-            userName={profileForm.fullName}
-            lang={lang}
-            compactView={true}
-          />
+          {/* Full-Screen Hero Section with Cinematic Canvas Background */}
+          <section className="relative min-h-[90vh] flex items-center justify-center pt-16 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+            
+            {/* Interactive Neural Canvas */}
+            <HeroCanvas interactive={true} />
 
-          {googleAccount?.connected ? (
-            <div className="flex items-center gap-2.5 bg-white/40 dark:bg-slate-900/40 py-1.5 pl-2 pr-3 rounded-full border border-white/50 dark:border-slate-800/80 shadow-3xs">
-              <img src={googleAccount.photo} alt={googleAccount.name} className="w-6 h-6 rounded-full border border-emerald-500 shadow-3xs" referrerPolicy="no-referrer" />
-              <div className="hidden sm:block text-left">
-                <p className="text-[9px] font-black leading-tight text-slate-800 dark:text-slate-100">{googleAccount.name}</p>
-                <p className="text-[8px] text-slate-400 leading-none truncate max-w-[100px]">{googleAccount.email}</p>
+            <div className="max-w-5xl mx-auto text-center space-y-8 relative z-10">
+              
+              {/* Badge */}
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-black uppercase tracking-widest shadow-xl shadow-blue-500/10 backdrop-blur-md">
+                <Sparkles className="w-4 h-4 text-amber-400 animate-spin" />
+                <span>Next Generation AI Financial Platform</span>
               </div>
-              <button
-                id="sign-out-nav-btn"
-                onClick={handleGoogleSignIn}
-                className="ml-1 text-[10px] text-red-500 hover:text-red-600 font-bold hover:underline"
-              >
-                Sign Out
-              </button>
-            </div>
-          ) : (
-            <button 
-              id="sign-in-nav-btn"
-              onClick={handleGoogleSignIn}
-              className="px-4 py-2 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors underline underline-offset-4 decoration-dotted"
-            >
-              Sign In
-            </button>
-          )}
-        </div>
-      </header>
 
-      {/* Hero Section Container (Responsive Layout) */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* Headline */}
+              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-tight">
+                Next Generation <br />
+                <span className="text-gradient-gold">AI Financial Platform</span>
+              </h1>
+
+              {/* Subheading */}
+              <p className="text-base sm:text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed font-medium">
+                Fast. Secure. Intelligent. Experience the future of digital finance powered by Artificial Intelligence.
+              </p>
+
+              {/* Cyber Action Buttons */}
+              <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
+                <button
+                  onClick={() => {
+                    setActiveTab("loans");
+                    setActiveStep(1);
+                  }}
+                  className="group relative px-8 py-4 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-slate-950 font-black rounded-2xl text-sm transition-all duration-300 shadow-2xl shadow-amber-500/30 hover:shadow-amber-500/50 hover:scale-105 active:scale-95 flex items-center gap-3 cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4 text-slate-950" />
+                  <span>Get Started</span>
+                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </button>
+
+                <button
+                  onClick={() => {
+                    setActiveTab("loans");
+                    setActiveStep(1);
+                  }}
+                  className="group relative px-8 py-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white font-black rounded-2xl text-sm transition-all duration-300 shadow-2xl shadow-blue-600/30 hover:shadow-blue-600/50 hover:scale-105 active:scale-95 flex items-center gap-3 cursor-pointer border border-blue-400/30"
+                >
+                  <Coins className="w-4 h-4 text-amber-400" />
+                  <span>Apply Now</span>
+                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </button>
+
+                <button
+                  onClick={() => setActiveTab("features")}
+                  className="px-8 py-4 bg-zinc-900/90 hover:bg-zinc-800 text-slate-200 border border-white/10 rounded-2xl text-sm font-bold transition-all hover:scale-105 cursor-pointer backdrop-blur-md"
+                >
+                  Explore Features
+                </button>
+              </div>
+
+              {/* Embedded Live Loan Calculator Preview */}
+              <div className="pt-10 max-w-2xl mx-auto text-left">
+                <div className="bg-[#18181B]/90 backdrop-blur-xl p-6 sm:p-8 rounded-3xl border border-white/10 shadow-2xl space-y-6">
+                  <div className="flex justify-between items-center pb-3 border-b border-white/10">
+                    <div className="flex items-center gap-2.5">
+                      <Calculator className="w-5 h-5 text-amber-400" />
+                      <h3 className="text-base font-bold text-white">{t.hero.calculatorTitle}</h3>
+                    </div>
+                    <span className="text-xs bg-amber-400/10 border border-amber-400/30 text-amber-400 px-3 py-1 rounded-full font-extrabold uppercase">
+                      11.5% fixed APR
+                    </span>
+                  </div>
+
+                  {/* Amount Slider */}
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-xs font-bold">
+                      <span className="text-slate-400">{t.hero.calculatorAmount}</span>
+                      <span className="text-amber-400 text-sm">
+                        {lang === "hi" ? `₹${loanAmount.toLocaleString()}` : `$${loanAmount.toLocaleString()}`}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min="10000"
+                      max="1000000"
+                      step="5000"
+                      value={loanAmount}
+                      onChange={(e) => setLoanAmount(Number(e.target.value))}
+                      className="w-full accent-amber-400 h-2 bg-zinc-800 rounded-lg cursor-pointer"
+                    />
+                  </div>
+
+                  {/* Tenure Slider */}
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-xs font-bold">
+                      <span className="text-slate-400">{t.hero.calculatorTenure}</span>
+                      <span className="text-blue-400 text-sm">{loanTenure} {lang === "hi" ? "महीने" : "Months"}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="3"
+                      max="36"
+                      step="3"
+                      value={loanTenure}
+                      onChange={(e) => setLoanTenure(Number(e.target.value))}
+                      className="w-full accent-blue-600 h-2 bg-zinc-800 rounded-lg cursor-pointer"
+                    />
+                  </div>
+
+                  {/* Calculator Outputs */}
+                  <div className="grid grid-cols-3 gap-3 pt-3 border-t border-white/10 text-center">
+                    <div className="p-3 bg-zinc-900 rounded-2xl border border-white/5">
+                      <p className="text-[10px] text-slate-400 font-bold uppercase">{t.hero.calculatorEmi}</p>
+                      <p className="text-sm sm:text-base font-extrabold text-amber-400 mt-1">
+                        <AnimatedCounter
+                          value={calculatedEMI}
+                          formatter={(v) => lang === "hi" ? `₹${v.toLocaleString()}` : `$${v.toLocaleString()}`}
+                        />
+                      </p>
+                    </div>
+                    <div className="p-3 bg-zinc-900 rounded-2xl border border-white/5">
+                      <p className="text-[10px] text-slate-400 font-bold uppercase">Interest</p>
+                      <p className="text-sm sm:text-base font-extrabold text-slate-200 mt-1">
+                        <AnimatedCounter
+                          value={totalInterest}
+                          formatter={(v) => lang === "hi" ? `₹${v.toLocaleString()}` : `$${v.toLocaleString()}`}
+                        />
+                      </p>
+                    </div>
+                    <div className="p-3 bg-zinc-900 rounded-2xl border border-white/5">
+                      <p className="text-[10px] text-slate-400 font-bold uppercase">Total</p>
+                      <p className="text-sm sm:text-base font-extrabold text-slate-200 mt-1">
+                        <AnimatedCounter
+                          value={totalRepay}
+                          formatter={(v) => lang === "hi" ? `₹${v.toLocaleString()}` : `$${v.toLocaleString()}`}
+                        />
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => {
+                      setActiveTab("loans");
+                      setActiveStep(1);
+                    }}
+                    className="w-full py-3.5 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-slate-950 font-black rounded-2xl shadow-lg hover:scale-102 transition-transform text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>Instant Apply with AI Match</span>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          {/* Core Interactive Page Modules */}
+          <AIFeatures onApplyNow={() => { setActiveTab("loans"); setActiveStep(1); }} />
+          <LiveDashboard onApplyClick={() => { setActiveTab("loans"); setActiveStep(1); }} />
+          <StatsSection />
+          <SecuritySection currentUser={currentUser} userEmail={profileForm.emailAddress} userName={profileForm.fullName} lang={lang} />
+          <TestimonialCarousel />
+          <PricingSection onSelectPlan={() => { setActiveTab("loans"); setActiveStep(1); }} />
+
+        </div>
+      )}
+
+      {/* TAB 2: AI FEATURES DIRECT VIEW */}
+      {activeTab === "features" && (
+        <div className="pt-24 pb-16">
+          <AIFeatures onApplyNow={() => { setActiveTab("loans"); setActiveStep(1); }} />
+        </div>
+      )}
+
+      {/* TAB 3: LIVE DASHBOARD DIRECT VIEW */}
+      {activeTab === "dashboard" && (
+        <div className="pt-24 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <LiveDashboard onApplyClick={() => { setActiveTab("loans"); setActiveStep(1); }} />
+        </div>
+      )}
+
+      {/* TAB 4: PRICING DIRECT VIEW */}
+      {activeTab === "pricing" && (
+        <div className="pt-24 pb-16">
+          <PricingSection onSelectPlan={() => { setActiveTab("loans"); setActiveStep(1); }} />
+        </div>
+      )}
+
+      {/* TAB 5: SECURITY & CUSTOMIZATION DIRECT VIEW */}
+      {activeTab === "security" && (
+        <div className="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <SecurityAndPersonalizationHub lang={lang} currentUser={currentUser} />
+          <FraudDetectionMonitor />
+          <SecuritySection currentUser={currentUser} userEmail={profileForm.emailAddress} userName={profileForm.fullName} lang={lang} />
+        </div>
+      )}
+
+      {/* TAB: SMART AUTOMATION ENGINE */}
+      {activeTab === "automation" && (
+        <div className="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SmartAutomationHub lang={lang} />
+        </div>
+      )}
+
+      {/* TAB: DIGITAL RECEIPT VAULT */}
+      {activeTab === "receipts" && (
+        <div className="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <DigitalReceiptVault lang={lang} />
+        </div>
+      )}
+
+      {/* TAB: AI LIFE ASSISTANT SUITE */}
+      {activeTab === "ai-copilot" && (
+        <div className="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <AILifeAssistantSuite lang={lang} />
+        </div>
+      )}
+
+      {/* TAB: FUTURE & ENTERPRISE MODULES */}
+      {activeTab === "future" && (
+        <div className="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <FutureModulesSuite lang={lang} />
+        </div>
+      )}
+
+      {/* TAB: SMART LOAN RECOMMENDATION */}
+      {activeTab === "recommendation" && (
+        <div className="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SmartLoanRecommendation lang={lang} onApplyLoan={() => { setActiveTab("loans"); setActiveStep(1); }} />
+        </div>
+      )}
+
+      {/* TAB: FINANCIAL HEALTH CENTER */}
+      {activeTab === "health" && (
+        <div className="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <FinancialHealthCenter lang={lang} />
+        </div>
+      )}
+
+      {/* TAB: CUSTOMER SUPPORT & FEEDBACK */}
+      {activeTab === "support" && (
+        <div className="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <CustomerSupportCenter lang={lang} />
+          <FeedbackHub lang={lang} />
+          <AIFeedbackAnalyzer />
+        </div>
+      )}
+
+      {/* TAB: FINANCIAL LEARNING CENTER */}
+      {activeTab === "learn" && (
+        <div className="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <FinancialLearningCenter lang={lang} />
+        </div>
+      )}
+
+      {/* TAB: REWARDS & ENGAGEMENT */}
+      {activeTab === "rewards" && (
+        <div className="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <RewardsHub lang={lang} />
+        </div>
+      )}
+
+      {/* TAB: ENTERPRISE ADMIN COCKPIT */}
+      {activeTab === "admin" && (
+        <div className="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <AdminDashboard lang={lang} />
+        </div>
+      )}
+
+      {/* TAB: PERSONAL FINANCE MANAGER (MONEY COACH) */}
+      {activeTab === "pfm" && (
+        <div className="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <PersonalFinanceManager lang={lang} currentUser={currentUser} />
+        </div>
+      )}
+
+      {/* TAB 6: MULTI-STEP DIGITAL LOAN APPLICATION FLOW */}
+      {activeTab === "loans" && (
+        <div className="pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl sm:text-4xl font-black text-white">Digital Loan Application & Verification</h2>
+              <p className="text-xs sm:text-sm text-slate-400 font-medium mt-1">Multi-Step AI Underwriting & Biometric Verification Portal</p>
+            </div>
+            <button
+              onClick={() => setActiveTab("hero")}
+              className="px-4 py-2 bg-zinc-900 border border-white/10 rounded-xl text-xs font-bold text-slate-300 hover:text-white cursor-pointer"
+            >
+              ← Back to Home
+            </button>
+          </div>
+
+          <main className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
         {/* Left Section: Hero Information & Trust Indicators */}
         <div className="lg:col-span-5 space-y-6 sm:space-y-8">
@@ -1043,6 +1313,16 @@ export default function App() {
                 </p>
               </div>
             </div>
+
+            {/* AI EMI Savings Guidance Banner */}
+            <AIEmiSavingsInsightsBanner
+              loanAmount={loanAmount}
+              loanTenure={loanTenure}
+              interestRate={interestRate}
+              activeScenarioName="Active Calculator Setup"
+              onApplyTenure={(newTenure) => setLoanTenure(newTenure)}
+              lang={lang}
+            />
 
             {activeStep === 0 && (
               <button
@@ -1285,6 +1565,20 @@ export default function App() {
                     onSelectInterestRate={setInterestRate}
                     onSelectTenure={setLoanTenure}
                     lang={lang}
+                  />
+
+                  {/* Advanced Interactive EMI Loan Repayment Calculator */}
+                  <AdvancedEMICalculator
+                    initialAmount={loanAmount}
+                    initialTenure={loanTenure}
+                    initialRate={interestRate}
+                    lang={lang}
+                    onApplyWithConfig={(amt, ten, rate) => {
+                      setLoanAmount(amt);
+                      setLoanTenure(ten);
+                      setInterestRate(rate);
+                      setActiveStep(1);
+                    }}
                   />
                 </div>
               )}
@@ -1962,6 +2256,20 @@ export default function App() {
                 </div>
               )}
 
+              {/* STEP 1: Loan Customization & What-If Scenario Builder */}
+              {activeStep === 1 && (
+                <div className="space-y-6">
+                  <LoanComparison
+                    loanAmount={loanAmount}
+                    loanTenure={loanTenure}
+                    currentInterestRate={interestRate}
+                    onSelectInterestRate={(rate) => setInterestRate(rate)}
+                    onSelectTenure={(tenure) => setLoanTenure(tenure)}
+                    lang={lang}
+                  />
+                </div>
+              )}
+
               {/* STEP 2: Declarations & PEP check */}
               {activeStep === 2 && (
                 <div className="space-y-6">
@@ -2305,11 +2613,21 @@ export default function App() {
                         <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                         Secure Facial Match Sandbox
                       </span>
-                      {ocrVerified && (
-                        <span className="px-2 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-800 rounded text-[9px] font-bold">
-                          Matched
-                        </span>
-                      )}
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowSelfieProTips(true)}
+                          className="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+                        >
+                          <Lightbulb className="w-3 h-3 fill-amber-300 text-slate-950" />
+                          <span>Pro-Tips Guidance</span>
+                        </button>
+                        {ocrVerified && (
+                          <span className="px-2 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-800 rounded text-[9px] font-bold">
+                            Matched
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
@@ -2326,7 +2644,7 @@ export default function App() {
                             </button>
                           </div>
                         ) : (
-                          <div className={`w-28 h-28 rounded-full bg-slate-800 border-4 ${isScanningSelfie ? "border-amber-400 animate-pulse" : "border-slate-700"} flex flex-col items-center justify-center text-center p-2`}>
+                          <div className={`w-28 h-28 rounded-full bg-slate-800 border-4 ${isScanningSelfie ? "border-amber-400 animate-pulse" : "border-slate-700"} flex flex-col items-center justify-center text-center p-2 relative`}>
                             {isScanningSelfie ? (
                               <RefreshCw className="w-6 h-6 text-amber-400 animate-spin" />
                             ) : (
@@ -2340,21 +2658,54 @@ export default function App() {
                       </div>
 
                       <div className="sm:col-span-7 space-y-2.5 text-center sm:text-left">
-                        <h6 className="text-xs font-bold">Facial Biometric Match Validation</h6>
+                        <h6 className="text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5">
+                          <span>Facial Biometric Match Validation</span>
+                          <span className="text-[9px] bg-blue-500/20 text-blue-300 border border-blue-500/30 px-1.5 py-0.2 rounded font-mono">v3.2 AI</span>
+                        </h6>
                         <p className="text-[10px] text-slate-400 leading-relaxed">
                           We run a neural matching score of your selfie capture against PAN card photo registry systems.
                         </p>
+
+                        {/* Live Guidance Banner */}
+                        <div className="p-2.5 bg-amber-500/10 border border-amber-500/20 rounded-xl text-[10px] text-amber-200 space-y-1 text-left">
+                          <div className="flex items-center justify-between">
+                            <span className="font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1">
+                              <Lightbulb className="w-3.5 h-3.5 fill-amber-300 text-slate-950" />
+                              Biometric Quality Tips
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setShowSelfieProTips(true)}
+                              className="text-[9px] underline font-bold text-amber-300 hover:text-white"
+                            >
+                              Expand
+                            </button>
+                          </div>
+                          <p className="text-slate-300 leading-tight">
+                            ✨ <strong>Ensure even lighting</strong> & <strong>remove glasses</strong> or hats for a &gt;98% match confidence.
+                          </p>
+                        </div>
                         
                         {!selfieCaptured ? (
-                          <button
-                            id="scan-selfie-btn"
-                            disabled={isScanningSelfie}
-                            onClick={startSelfieScan}
-                            className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-emerald-500 to-blue-600 hover:opacity-90 font-bold rounded-xl text-[11px] shadow-sm flex items-center justify-center gap-1.5"
-                          >
-                            <Camera className="w-3.5 h-3.5" />
-                            {isScanningSelfie ? "Scanning Face biometric..." : "Start Selfie Scan"}
-                          </button>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              id="scan-selfie-btn"
+                              disabled={isScanningSelfie}
+                              onClick={startSelfieScan}
+                              className="flex-1 px-4 py-2 bg-gradient-to-r from-emerald-500 to-blue-600 hover:opacity-90 font-bold rounded-xl text-[11px] shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                            >
+                              <Camera className="w-3.5 h-3.5" />
+                              {isScanningSelfie ? "Scanning Face biometric..." : "Start Selfie Scan"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setShowSelfieProTips(true)}
+                              className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-[11px] flex items-center gap-1 cursor-pointer"
+                            >
+                              <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
+                              <span>Pro-Tips</span>
+                            </button>
+                          </div>
                         ) : (
                           <div className="bg-emerald-950/40 p-2.5 rounded-xl border border-emerald-900/60 text-left space-y-1.5">
                             <div className="flex justify-between items-center text-[10px]">
@@ -2370,6 +2721,15 @@ export default function App() {
                       </div>
                     </div>
                   </div>
+
+                  {/* Selfie Pro-Tips Overlay Modal */}
+                  <SelfieProTipsOverlay
+                    isOpen={showSelfieProTips}
+                    isScanning={isScanningSelfie}
+                    onClose={() => setShowSelfieProTips(false)}
+                    onStartScan={startSelfieScan}
+                    lang={lang}
+                  />
 
                   {/* Loan Repayment Visualization Charts */}
                   <LoanRepaymentCharts
@@ -2667,152 +3027,11 @@ export default function App() {
         <span className="hidden sm:inline">•</span>
         <span>256-bit AES Handshake</span>
       </section>
-
-      {/* Footer Details */}
-      <footer className="px-4 sm:px-10 py-6 border-t border-slate-200 dark:border-slate-900 bg-white/30 dark:bg-slate-950/30 backdrop-blur-sm mt-8">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex flex-wrap justify-center md:justify-start gap-6 sm:gap-8">
-            <a
-              href="#"
-              onClick={(e) => { e.preventDefault(); alert("Loading terms and privacy disclosure documents..."); }}
-              className="text-[10px] font-extrabold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 uppercase tracking-widest"
-            >
-              {t.footer.linkPrivacy}
-            </a>
-            <a
-              href="#"
-              onClick={(e) => { e.preventDefault(); alert("Loading operational service rules..."); }}
-              className="text-[10px] font-extrabold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 uppercase tracking-widest"
-            >
-              {t.footer.linkTerms}
-            </a>
-            <a
-              href="#"
-              onClick={(e) => { e.preventDefault(); alert("Contact support panel: support@apex-lend.com"); }}
-              className="text-[10px] font-extrabold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 uppercase tracking-widest"
-            >
-              {t.footer.linkSupport}
-            </a>
-            <a
-              href="#"
-              onClick={(e) => { e.preventDefault(); alert("Loading credit and application Frequently Asked Questions (FAQ)..."); }}
-              className="text-[10px] font-extrabold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 uppercase tracking-widest"
-            >
-              {t.footer.linkFaq}
-            </a>
-          </div>
-          
-          <div className="text-center md:text-right space-y-1">
-            <p className="text-[10px] text-slate-400 font-bold uppercase">{t.footer.copyright}</p>
-            <p className="text-[9px] text-slate-400/80">All loan approvals are simulated for testing purposes in sandbox compliance environments.</p>
-          </div>
         </div>
-      </footer>
+      )}
 
-      {/* Floating Interactive AI Chatbot Widget */}
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
-        
-        {/* Chat Window Container */}
-        {isChatOpen && (
-          <div className="w-80 sm:w-96 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border border-slate-200 dark:border-slate-850 rounded-[28px] shadow-2xl overflow-hidden flex flex-col mb-4 transform scale-100 transition-all animate-fadeIn">
-            
-            {/* Chat Header */}
-            <div className="p-4 bg-gradient-to-r from-emerald-500 to-blue-600 text-white flex justify-between items-center">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-white" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold leading-none">Apex Lend AI Assistant</h4>
-                  <span className="text-[9px] text-emerald-100 font-bold uppercase tracking-wider">🔒 Server-Side Secured</span>
-                </div>
-              </div>
-              <button
-                id="close-chat-btn"
-                onClick={() => setIsChatOpen(false)}
-                className="w-7 h-7 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center text-white transition-all"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Quick Helper Chips */}
-            <div className="px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 flex gap-1.5 overflow-x-auto whitespace-nowrap scrollbar-none">
-              {[
-                "Is my Aadhaar safe?",
-                "What is Politically Exposed Person?",
-                "Are there hidden charges?",
-                "Camera feed issues"
-              ].map((chip) => (
-                <button
-                  key={chip}
-                  onClick={() => {
-                    setChatMessage(chip);
-                  }}
-                  className="px-2.5 py-1 bg-white dark:bg-slate-950 hover:bg-blue-50 dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-800 rounded-lg text-[9px] font-extrabold text-slate-500 dark:text-slate-400 tracking-wide shadow-2xs transition-all"
-                >
-                  {chip}
-                </button>
-              ))}
-            </div>
-
-            {/* Message Thread List */}
-            <div className="flex-1 p-4 space-y-4 max-h-72 overflow-y-auto text-xs">
-              {chatHistory.map((m, index) => (
-                <div key={index} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[80%] rounded-2xl p-3 leading-relaxed ${
-                    m.role === "user"
-                      ? "bg-blue-600 text-white rounded-tr-none"
-                      : "bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 rounded-tl-none border border-slate-200/50 dark:border-slate-850"
-                  }`}>
-                    {m.content}
-                  </div>
-                </div>
-              ))}
-              {isChatLoading && (
-                <div className="flex justify-start">
-                  <div className="bg-slate-100 dark:bg-slate-900 text-slate-400 rounded-2xl rounded-tl-none p-3 flex items-center gap-2 font-bold tracking-wider">
-                    <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce"></span>
-                    <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce delay-100"></span>
-                    <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce delay-200"></span>
-                  </div>
-                </div>
-              )}
-              <div ref={chatBottomRef}></div>
-            </div>
-
-            {/* Input Submission */}
-            <form onSubmit={handleChatSubmit} className="p-3 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex gap-2">
-              <input
-                id="chat-input-text"
-                type="text"
-                placeholder="Ask secure KYC or loans rules..."
-                value={chatMessage}
-                onChange={(e) => setChatMessage(e.target.value)}
-                className="flex-1 px-3 py-2 text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-blue-500 text-slate-800 dark:text-slate-100"
-              />
-              <button
-                id="chat-submit-btn"
-                type="submit"
-                className="p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-all shadow-md flex items-center justify-center"
-              >
-                <Send className="w-4 h-4" />
-              </button>
-            </form>
-          </div>
-        )}
-
-        {/* Floating Bubble Button */}
-        <button
-          id="chat-bubble-btn"
-          onClick={() => setIsChatOpen(!isChatOpen)}
-          className="w-14 h-14 bg-gradient-to-tr from-emerald-400 to-blue-600 text-white rounded-full shadow-2xl flex items-center justify-center cursor-pointer transform hover:scale-110 active:scale-95 transition-all relative"
-          aria-label="Open AI Help Chatbot"
-        >
-          {isChatOpen ? <X className="w-6 h-6" /> : <MessageSquare className="w-6 h-6" />}
-          <span className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-white rounded-full animate-pulse"></span>
-        </button>
-      </div>
+      {/* Global Luxury FinTech Footer */}
+      <Footer />
 
       {/* DOCUMENT PREVIEW MODAL */}
       {previewModalDoc && (

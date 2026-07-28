@@ -3,12 +3,14 @@ import { animate } from "motion/react";
 
 interface AnimatedCounterProps {
   value: number;
-  formatter: (v: number) => string;
+  formatter?: (v: number) => string;
 }
 
 export default function AnimatedCounter({ value, formatter }: AnimatedCounterProps) {
   const [displayValue, setDisplayValue] = useState(value);
   const prevValueRef = useRef(value);
+
+  const formatFn = formatter || ((v: number) => v.toLocaleString());
 
   useEffect(() => {
     const fromValue = prevValueRef.current;
@@ -26,5 +28,5 @@ export default function AnimatedCounter({ value, formatter }: AnimatedCounterPro
     return () => controls.stop();
   }, [value]);
 
-  return <span>{formatter(Math.round(displayValue))}</span>;
+  return <span>{formatFn(Math.round(displayValue))}</span>;
 }

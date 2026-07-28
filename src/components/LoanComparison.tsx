@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { Briefcase, GraduationCap, Activity, Check, ArrowRight, Percent, BarChart3, Layers } from "lucide-react";
+import { Briefcase, GraduationCap, Activity, Check, ArrowRight, Percent, BarChart3, Layers, Zap } from "lucide-react";
 import { Language } from "../types";
 import TenureComparisonChart from "./TenureComparisonChart";
+import WhatIfScenarioBuilder from "./WhatIfScenarioBuilder";
 
 interface LoanComparisonProps {
   loanAmount: number;
@@ -20,7 +21,7 @@ export default function LoanComparison({
   onSelectTenure = () => {},
   lang
 }: LoanComparisonProps) {
-  const [activeTab, setActiveTab] = useState<"tenure" | "rates">("tenure");
+  const [activeTab, setActiveTab] = useState<"scenarios" | "tenure" | "rates">("scenarios");
 
   // Function to calculate EMI & Interest dynamically
   const calculateMetrics = (rate: number) => {
@@ -142,8 +143,21 @@ export default function LoanComparison({
     <div className="space-y-6">
       
       {/* Tab Switcher for Loan Comparison Tools */}
-      <div className="flex items-center justify-between gap-3 bg-white/60 dark:bg-slate-900/60 p-1.5 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-2xs">
-        <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white/60 dark:bg-slate-900/60 p-1.5 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-2xs">
+        <div className="flex flex-wrap items-center gap-1">
+          <button
+            id="tab-btn-what-if-scenarios"
+            onClick={() => setActiveTab("scenarios")}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+              activeTab === "scenarios"
+                ? "bg-gradient-to-r from-emerald-500 to-blue-600 text-white shadow-sm"
+                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            }`}
+          >
+            <Zap className="w-4 h-4 fill-amber-300 text-amber-300" />
+            <span>{lang === "hi" ? "व्हाट-इफ़ परिदृश्य (Scenarios)" : lang === "es" ? "Escenarios 'What-If'" : "'What-If' Scenarios"}</span>
+          </button>
+
           <button
             id="tab-btn-tenure-chart"
             onClick={() => setActiveTab("tenure")}
@@ -172,9 +186,21 @@ export default function LoanComparison({
         </div>
 
         <span className="hidden sm:inline-block text-[10px] font-bold text-slate-400 dark:text-slate-500 px-3">
-          Step 0 Visual Calculator
+          Step 1 Decision Matrix
         </span>
       </div>
+
+      {/* What-If Scenario Builder View */}
+      {activeTab === "scenarios" && (
+        <WhatIfScenarioBuilder
+          loanAmount={loanAmount}
+          loanTenure={loanTenure}
+          currentInterestRate={currentInterestRate}
+          onSelectInterestRate={onSelectInterestRate}
+          onSelectTenure={onSelectTenure}
+          lang={lang}
+        />
+      )}
 
       {/* Primary Feature: Recharts Tenure Comparison Bar Chart */}
       {activeTab === "tenure" && (

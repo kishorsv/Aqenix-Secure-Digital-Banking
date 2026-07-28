@@ -76,7 +76,7 @@ Respond concisely (under 120 words) to help the onboarding user in their current
       promptWithHistory += `User: ${message}\nAssistant:`;
 
       const response = await client.models.generateContent({
-        model: "gemini-3.5-flash",
+        model: "gemini-3.6-flash",
         contents: promptWithHistory,
         config: {
           systemInstruction,
