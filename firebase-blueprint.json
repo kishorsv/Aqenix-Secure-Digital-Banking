@@ -1,0 +1,56 @@
+{
+  "collections": {
+    "users": {
+      "description": "Stores user profiles, onboarding progress, KYC data, and selected loan parameters",
+      "schema": {
+        "userId": "string (matches Auth UID)",
+        "fullName": "string",
+        "emailAddress": "string",
+        "mobileNumber": "string",
+        "dob": "string",
+        "address": "string",
+        "aadhaarNumber": "string",
+        "panCard": "string",
+        "selfieCaptured": "string (base64 or null)",
+        "ocrVerified": "boolean",
+        "faceMatchScore": "number | null",
+        "activeStep": "number",
+        "highestStep": "number",
+        "loanAmount": "number",
+        "loanTenure": "number",
+        "interestRate": "number",
+        "calculatedEMI": "number",
+        "totalRepay": "number",
+        "totalInterest": "number",
+        "declarations": {
+          "accurate": "boolean",
+          "terms": "boolean",
+          "isPep": "boolean"
+        },
+        "permissions": {
+          "camera": "string",
+          "microphone": "string",
+          "gallery": "string",
+          "notifications": "boolean"
+        },
+        "createdAt": "timestamp",
+        "updatedAt": "timestamp"
+      }
+    },
+    "chat_histories": {
+      "description": "Stores chat logs between users and the Aqenix AI Security Assistant",
+      "schema": {
+        "chatId": "string (auto-generated ID)",
+        "userId": "string",
+        "messages": [
+          {
+            "role": "string ('user' | 'model')",
+            "content": "string",
+            "timestamp": "timestamp"
+          }
+        ],
+        "updatedAt": "timestamp"
+      }
+    }
+  }
+}
