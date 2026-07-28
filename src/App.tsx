@@ -79,6 +79,7 @@ import { signInWithPopup, signOut, onAuthStateChanged, User as FirebaseUser } fr
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import LoanComparison from "./components/LoanComparison";
 import AnimatedCounter from "./components/AnimatedCounter";
+import PasskeyAuthManager from "./components/PasskeyAuthManager";
 
 const DotLottiePlayer = "dotlottie-player" as any;
 
@@ -264,12 +265,30 @@ export default function App() {
   const [verificationLogs, setVerificationLogs] = useState<string[]>([]);
 
   // Selected files list & Document Preview Modal State
-  const [selectedDocs, setSelectedDocs] = useState<{ name: string; size: string; type: string; tags?: string[]; previewUrl?: string; file?: File }[]>([]);
+  const [selectedDocs, setSelectedDocs] = useState<{ name: string; size: string; type: string; tags?: string[]; expiryDate?: string; previewUrl?: string; file?: File }[]>([]);
   const [checkedDocIndices, setCheckedDocIndices] = useState<number[]>([]);
-  const [previewModalDoc, setPreviewModalDoc] = useState<{ name: string; size: string; type: string; tags?: string[]; previewUrl?: string; file?: File } | null>(null);
+  const [previewModalDoc, setPreviewModalDoc] = useState<{ name: string; size: string; type: string; tags?: string[]; expiryDate?: string; previewUrl?: string; file?: File } | null>(null);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
   const [activeTagPickerIndex, setActiveTagPickerIndex] = useState<number | null>(null);
   const [customTagInput, setCustomTagInput] = useState<string>("");
+
+  const isDocExpired = (expiryDate?: string) => {
+    if (!expiryDate) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const exp = new Date(expiryDate);
+    exp.setHours(0, 0, 0, 0);
+    return exp < today;
+  };
+
+  const handleUpdateDocExpiryDate = (docIndex: number, newDate: string) => {
+    setSelectedDocs((prev) =>
+      prev.map((d, i) => (i === docIndex ? { ...d, expiryDate: newDate } : d))
+    );
+    if (previewModalDoc) {
+      setPreviewModalDoc((prev) => (prev ? { ...prev, expiryDate: newDate } : null));
+    }
+  };
 
   const handleAddTagToDoc = (docIndex: number, tag: string) => {
     const cleanTag = tag.trim();
@@ -877,6 +896,15 @@ export default function App() {
             {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-blue-600" />}
           </button>
           
+          {/* Passkey / Biometrics Compact Quick Login Badge */}
+          <PasskeyAuthManager
+            currentUser={currentUser}
+            userEmail={profileForm.emailAddress}
+            userName={profileForm.fullName}
+            lang={lang}
+            compactView={true}
+          />
+
           {googleAccount?.connected ? (
             <div className="flex items-center gap-2.5 bg-white/40 dark:bg-slate-900/40 py-1.5 pl-2 pr-3 rounded-full border border-white/50 dark:border-slate-800/80 shadow-3xs">
               <img src={googleAccount.photo} alt={googleAccount.name} className="w-6 h-6 rounded-full border border-emerald-500 shadow-3xs" referrerPolicy="no-referrer" />
@@ -1249,12 +1277,13 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Dynamic Loan Comparison Product Profile */}
+                  {/* Dynamic Loan Comparison Product Profile & Tenure Split Chart */}
                   <LoanComparison
                     loanAmount={loanAmount}
                     loanTenure={loanTenure}
                     currentInterestRate={interestRate}
                     onSelectInterestRate={setInterestRate}
+                    onSelectTenure={setLoanTenure}
                     lang={lang}
                   />
                 </div>
@@ -1800,6 +1829,58 @@ export default function App() {
                                     )}
                                   </div>
                                 </div>
+
+                                {/* Expiry Date Control Row */}
+                                <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10px]">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className="text-[9px] font-extrabold uppercase text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                                      <Calendar className="w-2.5 h-2.5 text-slate-400" /> Expiry:
+                                    </span>
+                                    <input
+                                      type="date"
+                                      value={doc.expiryDate || ""}
+                                      onChange={(e) => handleUpdateDocExpiryDate(idx, e.target.value)}
+                                      className="px-2 py-0.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-[10px] font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    />
+                                    {doc.expiryDate && (
+                                      isDocExpired(doc.expiryDate) ? (
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800/80 animate-pulse">
+                                          <AlertTriangle className="w-2.5 h-2.5 text-rose-600 dark:text-rose-400" />
+                                          EXPIRED
+                                        </span>
+                                      ) : (
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800/80">
+                                          <CheckCircle2 className="w-2.5 h-2.5 text-emerald-500" />
+                                          Valid
+                                        </span>
+                                      )
+                                    )}
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (isDocExpired(doc.expiryDate)) {
+                                        handleUpdateDocExpiryDate(idx, "2029-12-31");
+                                      } else {
+                                        handleUpdateDocExpiryDate(idx, "2024-01-01");
+                                      }
+                                    }}
+                                    className="text-[9px] font-bold text-blue-600 dark:text-blue-400 hover:underline self-start sm:self-auto"
+                                  >
+                                    {isDocExpired(doc.expiryDate) ? "Set Valid Date" : "Test Expired Date"}
+                                  </button>
+                                </div>
+
+                                {/* Expired Warning Alert Banner */}
+                                {isDocExpired(doc.expiryDate) && (
+                                  <div className="p-2 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 rounded-xl flex items-center gap-2 text-rose-800 dark:text-rose-300 text-[10px]">
+                                    <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 flex-shrink-0" />
+                                    <span>
+                                      <strong>Warning:</strong> Document expired on {doc.expiryDate}. Please re-upload a valid proof.
+                                    </span>
+                                  </div>
+                                )}
                               </div>
                             );
                           })}
@@ -1869,6 +1950,15 @@ export default function App() {
                       Dynamic Notifications Granted & Configured Successfully!
                     </div>
                   )}
+
+                  {/* WebAuthn / Passkey Biometrics Management Panel */}
+                  <PasskeyAuthManager
+                    currentUser={currentUser}
+                    userEmail={profileForm.emailAddress}
+                    userName={profileForm.fullName}
+                    lang={lang}
+                    compactView={false}
+                  />
                 </div>
               )}
 

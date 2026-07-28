@@ -27,7 +27,8 @@ import {
   Sparkles,
   Calculator,
   DollarSign,
-  Coins
+  Coins,
+  Download
 } from "lucide-react";
 import { Language } from "../types";
 
@@ -98,7 +99,8 @@ export default function LoanRepaymentCharts({
       cumInterest: "Cumul. Interest",
       noData: "No matching schedule periods found.",
       showMore: "Show All Rows",
-      showLess: "Show Top 12 Rows"
+      showLess: "Show Top 12 Rows",
+      exportCsv: "Export CSV"
     },
     es: {
       title: "Calculadora de Pago de Préstamo y Amortización",
@@ -131,7 +133,8 @@ export default function LoanRepaymentCharts({
       cumInterest: "Interés Acum.",
       noData: "No se encontraron períodos.",
       showMore: "Mostrar Todas las Filas",
-      showLess: "Mostrar 12 Primeras Filas"
+      showLess: "Mostrar 12 Primeras Filas",
+      exportCsv: "Exportar CSV"
     },
     hi: {
       title: "ऋण पुनर्भुगतान कैलकुलेटर एवं अमोर्टाइजेशन",
@@ -164,7 +167,8 @@ export default function LoanRepaymentCharts({
       cumInterest: "संचयी ब्याज",
       noData: "कोई संबंधित अवधि नहीं मिली।",
       showMore: "सभी पंक्तियाँ देखें",
-      showLess: "प्रारंभिक 12 पंक्तियाँ देखें"
+      showLess: "प्रारंभिक 12 पंक्तियाँ देखें",
+      exportCsv: "CSV निर्यात करें"
     }
   };
 
@@ -304,6 +308,41 @@ export default function LoanRepaymentCharts({
 
   const presetExtraPayments = lang === "hi" ? [0, 500, 1000, 2500, 5000] : [0, 50, 100, 250, 500];
 
+  const handleExportCSV = () => {
+    const headers = [
+      "Period (Month)",
+      "Label",
+      "Total Payment",
+      "Principal Paid",
+      "Interest Paid",
+      "Remaining Balance",
+      "Cumulative Interest",
+      "Cumulative Principal"
+    ];
+
+    const rows = monthlyData.map((row) => [
+      row.period,
+      `"${row.label}"`,
+      row.totalPayment,
+      row.principalPaid,
+      row.interestPaid,
+      row.balance,
+      row.cumInterest,
+      row.cumPrincipal
+    ]);
+
+    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `loan_repayment_schedule_${loanAmount}_${loanTenure}m.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="bg-white/60 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6">
       
@@ -393,6 +432,18 @@ export default function LoanRepaymentCharts({
               <PieIcon className="w-4 h-4" />
             </button>
           </div>
+
+          {/* Export CSV Button */}
+          <button
+            id="export-csv-btn-top"
+            type="button"
+            onClick={handleExportCSV}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-extrabold transition-all shadow-2xs hover:shadow-sm cursor-pointer"
+            title={text.exportCsv}
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{text.exportCsv}</span>
+          </button>
         </div>
       </div>
 
@@ -745,9 +796,21 @@ export default function LoanRepaymentCharts({
                 />
               </div>
 
-              <span className="text-[10px] text-slate-400 font-bold">
-                Showing {displayedTableData.length} of {tableData.length} periods
-              </span>
+              <div className="flex items-center gap-3 self-end sm:self-auto">
+                <span className="text-[10px] text-slate-400 font-bold">
+                  Showing {displayedTableData.length} of {tableData.length} periods
+                </span>
+
+                <button
+                  id="export-csv-btn-table"
+                  type="button"
+                  onClick={handleExportCSV}
+                  className="px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{text.exportCsv}</span>
+                </button>
+              </div>
             </div>
 
             {/* Table Container */}
