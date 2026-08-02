@@ -110,6 +110,7 @@ import DigitalReceiptVault from "./components/DigitalReceiptVault";
 import SecurityAndPersonalizationHub from "./components/SecurityAndPersonalizationHub";
 import FutureModulesSuite from "./components/FutureModulesSuite";
 import AILifeAssistantSuite from "./components/AILifeAssistantSuite";
+import NexoraLogoShowcase from "./components/NexoraLogoShowcase";
 
 const DotLottiePlayer = "dotlottie-player" as any;
 
@@ -1133,6 +1134,13 @@ export default function App() {
       {activeTab === "future" && (
         <div className="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <FutureModulesSuite lang={lang} />
+        </div>
+      )}
+
+      {/* TAB: NEXORA BRAND & LOGO MASTERWORK */}
+      {activeTab === "nexora" && (
+        <div className="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <NexoraLogoShowcase lang={lang} />
         </div>
       )}
 
@@ -2632,29 +2640,54 @@ export default function App() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
                       <div className="sm:col-span-5 flex flex-col items-center justify-center">
-                        {selfieCaptured ? (
-                          <div className="relative w-28 h-28 rounded-full overflow-hidden border-4 border-emerald-500 shadow-md">
-                            <img src={selfieCaptured} alt="Selfie preview" className="w-full h-full object-cover" />
-                            <button
-                              id="retake-selfie-btn"
-                              onClick={() => setSelfieCaptured(null)}
-                              className="absolute bottom-0 inset-x-0 bg-slate-950/80 hover:bg-slate-950 text-[9px] text-white py-1 text-center font-bold"
-                            >
-                              Retake
-                            </button>
+                        {/* Biometric Sandbox Camera Frame with Liveness Check Status Pulse */}
+                        <div className="p-3 bg-slate-950/80 border border-slate-800 rounded-3xl flex flex-col items-center gap-2.5 shadow-inner">
+                          {selfieCaptured ? (
+                            <div className="relative w-28 h-28 rounded-full overflow-hidden border-4 border-emerald-500 shadow-lg shadow-emerald-500/20">
+                              <img src={selfieCaptured} alt="Selfie preview" className="w-full h-full object-cover" />
+                              <button
+                                id="retake-selfie-btn"
+                                onClick={() => setSelfieCaptured(null)}
+                                className="absolute bottom-0 inset-x-0 bg-slate-950/80 hover:bg-slate-950 text-[9px] text-white py-1 text-center font-bold cursor-pointer"
+                              >
+                                Retake
+                              </button>
+                            </div>
+                          ) : (
+                            <div className={`w-28 h-28 rounded-full bg-slate-800/90 border-4 ${isScanningSelfie ? "border-cyan-400 animate-pulse shadow-lg shadow-cyan-500/30" : "border-slate-700"} flex flex-col items-center justify-center text-center p-2 relative`}>
+                              {isScanningSelfie ? (
+                                <RefreshCw className="w-6 h-6 text-cyan-400 animate-spin" />
+                              ) : (
+                                <>
+                                  <Camera className="w-6 h-6 text-slate-400" />
+                                  <span className="text-[9px] text-slate-400 mt-1.5 font-bold uppercase">No Selfie</span>
+                                </>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Liveness Check Status Pulse Indicator */}
+                          <div className="px-3 py-1 bg-slate-900 border border-slate-800 rounded-full flex items-center gap-2 shadow-md">
+                            <span className="relative flex h-2.5 w-2.5">
+                              <span
+                                className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                                  isScanningSelfie ? "bg-cyan-400" : "bg-emerald-400"
+                                }`}
+                              />
+                              <span
+                                className={`relative inline-flex rounded-full h-2.5 w-2.5 transition-colors duration-500 ${
+                                  isScanningSelfie ? "bg-cyan-400 shadow-[0_0_8px_#22d3ee]" : "bg-emerald-400 shadow-[0_0_8px_#34d399]"
+                                }`}
+                              />
+                            </span>
+                            <span className="text-[9.5px] font-black uppercase tracking-wider text-slate-200">
+                              Liveness Check:{" "}
+                              <span className={isScanningSelfie ? "text-cyan-400 animate-pulse" : "text-emerald-400"}>
+                                {isScanningSelfie ? "Analyzing..." : "Active"}
+                              </span>
+                            </span>
                           </div>
-                        ) : (
-                          <div className={`w-28 h-28 rounded-full bg-slate-800 border-4 ${isScanningSelfie ? "border-amber-400 animate-pulse" : "border-slate-700"} flex flex-col items-center justify-center text-center p-2 relative`}>
-                            {isScanningSelfie ? (
-                              <RefreshCw className="w-6 h-6 text-amber-400 animate-spin" />
-                            ) : (
-                              <>
-                                <Camera className="w-6 h-6 text-slate-400" />
-                                <span className="text-[9px] text-slate-400 mt-1.5 font-bold uppercase">No Selfie</span>
-                              </>
-                            )}
-                          </div>
-                        )}
+                        </div>
                       </div>
 
                       <div className="sm:col-span-7 space-y-2.5 text-center sm:text-left">

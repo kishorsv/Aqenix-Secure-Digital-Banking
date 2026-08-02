@@ -14,6 +14,7 @@ import {
   Fingerprint
 } from "lucide-react";
 import { User as FirebaseUser } from "firebase/auth";
+import { NexoraLogoSymbol } from "./NexoraLogoShowcase";
 
 interface NavbarProps {
   activeTab: string;
@@ -67,6 +68,7 @@ export default function Navbar({
     { id: "support", label: "Support" },
     { id: "learn", label: "Learn" },
     { id: "rewards", label: "Rewards" },
+    { id: "nexora", label: "Nexora Logo" },
     { id: "security", label: "Security & Customization" },
     { id: "future", label: "Future & Enterprise" },
     { id: "admin", label: "Admin" }
@@ -87,22 +89,22 @@ export default function Navbar({
           onClick={() => setActiveTab("hero")}
           className="flex items-center gap-3 group text-left cursor-pointer focus:outline-none"
         >
-          <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-amber-400 p-[1.5px] shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform duration-300">
-            <div className="w-full h-full bg-[#0A0A0A] rounded-[14px] flex items-center justify-center">
-              <Cpu className="w-5 h-5 text-amber-400 group-hover:rotate-12 transition-transform duration-300" />
+          <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-emerald-400 p-[1.5px] shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform duration-300 flex items-center justify-center">
+            <div className="w-full h-full bg-[#0A0A0A] rounded-[14px] flex items-center justify-center p-1 overflow-hidden">
+              <NexoraLogoSymbol size={32} variant="quantum" animated={true} glow={true} />
             </div>
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-xl font-black tracking-tight text-white group-hover:text-blue-400 transition-colors">
-                AQENIX<span className="text-amber-400">.AI</span>
+              <span className="text-xl font-black tracking-tight text-white group-hover:text-cyan-400 transition-colors">
+                NEXORA<span className="text-amber-400">.AI</span>
               </span>
-              <span className="px-1.5 py-0.5 bg-blue-500/20 border border-blue-500/30 rounded text-[9px] font-black text-blue-400 uppercase tracking-wider">
-                FINTECH
+              <span className="px-1.5 py-0.5 bg-cyan-500/20 border border-cyan-500/30 rounded text-[9px] font-black text-cyan-300 uppercase tracking-wider">
+                AI PLATFORM
               </span>
             </div>
-            <span className="text-[10px] text-slate-400 font-medium tracking-wide block -mt-1">
-              Next-Gen Financial Intelligence
+            <span className="text-[10px] text-cyan-400/90 font-bold tracking-wide block -mt-1">
+              AI-Based Financial Platform
             </span>
           </div>
         </button>

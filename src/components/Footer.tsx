@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { NexoraLogoSymbol } from "./NexoraLogoShowcase";
 import {
   Cpu,
   Mail,
@@ -36,18 +37,23 @@ export default function Footer() {
           
           <div className="lg:col-span-6 space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-amber-400 p-[1.5px] shadow-lg">
-                <div className="w-full h-full bg-[#0A0A0A] rounded-[14px] flex items-center justify-center">
-                  <Cpu className="w-5 h-5 text-amber-400" />
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-emerald-400 p-[1.5px] shadow-lg shadow-cyan-500/20 flex items-center justify-center overflow-hidden">
+                <div className="w-full h-full bg-[#0A0A0A] rounded-[14px] flex items-center justify-center p-1">
+                  <NexoraLogoSymbol size={32} variant="quantum" animated={true} glow={true} />
                 </div>
               </div>
-              <span className="text-2xl font-black text-white tracking-tight">
-                AQENIX<span className="text-amber-400">.AI</span>
-              </span>
+              <div>
+                <span className="text-2xl font-black text-white tracking-tight">
+                  NEXORA<span className="text-amber-400">.AI</span>
+                </span>
+                <span className="text-[10px] text-cyan-400 font-bold tracking-wider block -mt-1 uppercase">
+                  AI-Based Financial Platform
+                </span>
+              </div>
             </div>
 
             <p className="text-xs text-slate-400 max-w-md leading-relaxed font-medium">
-              Next-Generation AI Financial Platform. Driving autonomous underwriting, real-time risk evaluation, and hardware-secured digital wealth.
+              Next-Generation AI-Based Financial Platform. Driving autonomous underwriting, real-time risk evaluation, smart loan matching, and hardware-secured digital wealth.
             </p>
           </div>
 
